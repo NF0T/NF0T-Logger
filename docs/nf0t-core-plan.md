@@ -1,6 +1,6 @@
 # nf0t-core — Extraction and Re-integration Plan
 
-Status: draft, 2026-11-15. Tracks the roadmap item [nf0t-core Shared Library](../ROADMAP.md#v26xxn--nf0t-core-shared-library).
+Status: Phases A and B complete, 2026-12-23 (drafted 2026-11-15). Tracks the roadmap item [nf0t-core Shared Library](../ROADMAP.md#v26xxn--nf0t-core-shared-library).
 
 ## Goal
 
