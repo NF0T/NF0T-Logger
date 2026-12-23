@@ -74,6 +74,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
 
       - name: Set up MSYS2
         uses: msys2/setup-msys2@v2
@@ -148,6 +150,8 @@ jobs:
         run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git wget
 
       - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
 
       - name: Install build dependencies
         run: |

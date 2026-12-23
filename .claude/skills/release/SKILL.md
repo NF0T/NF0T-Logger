@@ -67,6 +67,8 @@ gh run list --branch develop --workflow ci.yml --limit 1   # last develop CI mus
 - **CI** runs on PRs only (`ci.yml` has no push trigger for `develop`), so the last
   `gh run list` entry may be old. What counts is that every PR being shipped passed CI, and
   branch protection already enforced that.
+- **nf0t-core submodule** must point at a tagged commit:
+  `git -C libs/nf0t-core describe --tags --exact-match $(git rev-parse origin/develop:libs/nf0t-core)`
 - **PRs being shipped:** list every PR merged into `develop` since the last tag. Use the last tag's
   date (`git log -1 --format=%cI <last-tag>`), not its author date:
   ```bash

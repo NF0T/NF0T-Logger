@@ -143,10 +143,12 @@ Done 2026-11-25: [NF0T/nf0t-core](https://github.com/NF0T/nf0t-core), tagged `v2
 
 ### B2. Re-integrate as a submodule
 
-- [ ] In NF0T Logger: `git rm -r libs/nf0t-core` and `git submodule add https://github.com/NF0T/nf0t-core libs/nf0t-core`, pinned to the tag. Same path, so the CMake from A3 is unchanged.
-- [ ] Every `actions/checkout` step that builds gets `submodules: recursive`: the three jobs in `ci.yml` and the two build jobs in `release.yml`. `detect-version` and `release-drafter.yml` don't build and don't need it.
-- [ ] Docs: `git clone --recursive`, and `git submodule update --init` for existing clones.
-- [ ] Release notes caveat: GitHub's auto-generated "Source code" archives **do not include submodules**. Installers and AppImages are unaffected because the library is linked statically.
+The `src/`, `tests/` and `CMakeLists.txt` that the submodule brings in are identical, by git object hash, to the in-tree copies they replace. The top-level `CMakeLists.txt` also stops with instructions when the submodule is missing.
+
+- [x] In NF0T Logger: `git rm -r libs/nf0t-core` and `git submodule add https://github.com/NF0T/nf0t-core libs/nf0t-core`, pinned to the tag. Same path, so the CMake from A3 is unchanged.
+- [x] Every `actions/checkout` step that builds gets `submodules: recursive`: the three jobs in `ci.yml` and the two build jobs in `release.yml`. `detect-version` and `release-drafter.yml` don't build and don't need it.
+- [x] Docs: `git clone --recursive`, and `git submodule update --init` for existing clones.
+- [x] Source archive caveat (in the README): GitHub's auto-generated "Source code" archives **do not include submodules**. Installers and AppImages are unaffected because the library is linked statically.
 
 Gate: a fresh `git clone --recursive` builds and passes CI on all three platforms.
 
