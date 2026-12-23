@@ -85,7 +85,7 @@ gh run list --branch develop --workflow ci.yml --limit 1   # last develop CI mus
   - then the `categories` in file order. A PR appears in **every** category its labels match,
     not only the first, so a PR labelled `enhancement,radio` is listed twice
   - newest merge first within each group, one line per PR, using `change-template`
-    (`- $TITLE (#$NUMBER) @$AUTHOR`); empty categories are left out
+    (`- $CHANGE_TITLE ($CHANGE_REFERENCE) @$CHANGE_AUTHOR`); empty categories are left out
   - PRs labelled `release` (the `exclude-labels`) are left out entirely
 
   Show the preview to the user. Fix anything that reads badly at its source: retitle the PR
