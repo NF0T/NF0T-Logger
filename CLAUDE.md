@@ -15,6 +15,9 @@ NF0T-Logger is a cross-platform amateur radio contact (QSO) logger written in C+
 - [QtKeychain](https://github.com/frankosterfeld/qtkeychain) — system keychain integration
 - Hamlib (optional) — CAT radio control; detected via pkg-config
 
+### Submodule
+`libs/nf0t-core` is a git submodule ([NF0T/nf0t-core](https://github.com/NF0T/nf0t-core)). Clone with `--recursive`, or run `git submodule update --init` in an existing clone and after any pull that moves it.
+
 ### Linux
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -49,7 +52,7 @@ ctest --test-dir build --output-on-failure
 ## Source layout
 
 ```
-libs/nf0t-core/                # Static library shared with other NF0T apps; builds standalone.
+libs/nf0t-core/                # Git submodule: static library shared with other NF0T apps; builds standalone.
   CMakeLists.txt               # No include path to src/: app coupling is a compile error
   tests/                       # Library unit tests (Qt Test, registered with ctest)
   src/
@@ -126,6 +129,8 @@ tools/
 
 **Adding a new callsign lookup provider:** Subclass `CallsignLookupProvider`, implement `lookup()` and `isAvailable()`, emit `resultReady` or `lookupFailed`. Swap it into `MainWindow::wireCallsignLookup()` — the two-layer enrichment logic (`m_cachedLookupResult` + `applyLookupResult()`) is provider-agnostic.
 
+**Changing nf0t-core:** never commit library changes from this repo. Open a PR to `NF0T/nf0t-core`, tag it, then open a PR here that moves the submodule to the tag. Never point the submodule at an untagged commit.
+
 **Database operations** return `std::expected<T, QString>`. Never throw from DB code.
 
 **Settings access** always goes through `Settings::instance()` (non-secret) or `SecureSettings::instance()` (passwords, API keys). Do not read `QSettings` directly anywhere else. Code in `libs/nf0t-core/` never reads settings at all: the app passes values in (see `CtyDatConfig`, `QrzXmlConfig`).
@@ -137,7 +142,7 @@ tools/
 - Qt signal/slot syntax: always new-style (`&Class::signal`)
 - No comments explaining *what* code does; only *why* when non-obvious
 - `QStringLiteral` for all string literals used with Qt APIs
-- Database schema changes: add a new migration in `SqlBackendBase` — never alter existing migrations
+- Database schema changes: add a new migration to both the SQLite and MariaDB backends in nf0t-core — never alter existing migrations
 
 ## Known issues / tabled work
 

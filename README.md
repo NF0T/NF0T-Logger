@@ -44,6 +44,15 @@ NF0T-Logger grew out of wanting a logger that worked reliably on Linux, felt lig
 
 ## Building
 
+### Get the source
+
+```bash
+git clone --recursive https://github.com/NF0T/NF0T-Logger.git
+cd NF0T-Logger
+```
+
+The [nf0t-core](https://github.com/NF0T/nf0t-core) library is a git submodule. If you already have a clone, run `git submodule update --init` after pulling. The "Source code" archives on GitHub's release pages do not include submodules, so they do not build on their own.
+
 ### Linux
 
 ```bash
