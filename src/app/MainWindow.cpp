@@ -155,7 +155,18 @@ MainWindow::MainWindow(QWidget *parent)
         QTimer::singleShot(500, this, &MainWindow::onWhatsNew);
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow()
+{
+    // Backends and listeners are our children, so they are destroyed by
+    // ~QWidget() after the status bar, and may emit from their destructors
+    // (~WsjtxService() emits stopped()). Qt only drops our connections later,
+    // in ~QObject(), so handlers would still run against deleted widgets.
+    // Done here as well as in closeEvent() because quit() bypasses the latter.
+    for (RadioBackend *b : m_radioBackends)
+        disconnect(b, nullptr, this, nullptr);
+    for (DigitalListenerService *svc : m_digitalListeners)
+        disconnect(svc, nullptr, this, nullptr);
+}
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
