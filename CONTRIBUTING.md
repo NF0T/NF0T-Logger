@@ -54,7 +54,17 @@ Developer conventions are documented in [CLAUDE.md](CLAUDE.md). The short versio
 - Database operations return `std::expected<T, QString>`, not exceptions
 - All persistent settings go through `Settings::instance()` or `SecureSettings::instance()`
 
-The logbook model, ADIF, callsign/grid/band helpers, database backends and callsign lookup providers live in a static library, `libs/nf0t-core/`, shared with other NF0T applications. It cannot include anything from `src/`: an app dependency there is a compile error by design. Code in the library gets settings and application identity from its caller, never from `Settings`. Its tests are in `libs/nf0t-core/tests/` and run with the rest under `ctest`.
+The logbook model, ADIF, callsign/grid/band helpers, database backends and callsign lookup providers live in a static library, [nf0t-core](https://github.com/NF0T/nf0t-core), shared with other NF0T applications and included here as a git submodule at `libs/nf0t-core/`. It cannot include anything from `src/`: an app dependency there is a compile error by design. Code in the library gets settings and application identity from its caller, never from `Settings`. Its tests are in `libs/nf0t-core/tests/` and run with the rest under `ctest`.
+
+To change the library, open a PR against `NF0T/nf0t-core`. Once it is merged and tagged, open a PR here that moves the submodule to the new tag:
+
+```bash
+git -C libs/nf0t-core fetch --tags
+git -C libs/nf0t-core checkout <tag>
+git add libs/nf0t-core
+```
+
+The submodule must always point at a tagged commit.
 
 ### Pull requests
 
@@ -74,7 +84,7 @@ The architecture is designed for extension without touching `MainWindow`:
 
 ### Database schema changes
 
-Add a new migration entry in `SqlBackendBase`. Never alter existing migrations — they may already have run on users' databases.
+The database backends are in the nf0t-core submodule, so a schema change is a PR to that repository. Add a new migration to both the SQLite and MariaDB backends. Never alter existing migrations — they may already have run on users' databases.
 
 ## AI-assisted development
 

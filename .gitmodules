@@ -1,0 +1,3 @@
+[submodule "libs/nf0t-core"]
+	path = libs/nf0t-core
+	url = https://github.com/NF0T/nf0t-core

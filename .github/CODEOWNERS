@@ -4,17 +4,10 @@
 # Build system and CI
 CMakeLists.txt @NF0T
 src/CMakeLists.txt @NF0T
-libs/nf0t-core/CMakeLists.txt @NF0T
 .github/ @NF0T
 
-# Core data model and ADIF
-libs/nf0t-core/src/core/ @NF0T
-
-# Database backends
-libs/nf0t-core/src/database/ @NF0T
-
-# Callsign lookup providers — likely area for external contributions
-libs/nf0t-core/src/lookup/ @NF0T
+# nf0t-core submodule pointer (the library's code is owned in its own repo)
+libs/nf0t-core @NF0T
 
 # Radio backends — likely area for external contributions
 src/radio/ @NF0T

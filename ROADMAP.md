@@ -230,6 +230,20 @@ A user-configured custom SQLite path was silently ignored in favor of the defaul
 
 ---
 
+## v27.1.1 — WSJT-X exit crash fix and nf0t-core submodule ✓ shipped
+
+The first 2027 release of NF0T Logger.
+
+### WSJT-X exit crash fix (#55)
+
+NF0T-Logger segfaulted on exit whenever the WSJT-X UDP listener was running: `~WsjtxService()` emitted `stopped()` during `~QWidget()` child teardown after the status bar indicator labels had already been destroyed, leaving the `stopped()` handler to restyle a deleted `QLabel`. `~MainWindow()` now disconnects both radio backends and digital listeners before child destruction begins, covering both normal window close and `quit()` paths.
+
+### nf0t-core submodule (#51, #52, #54)
+
+Completed Phase B of the `nf0t-core` extraction after the two-week `v26.11.4` bake ended cleanly on 2026-12-07. `libs/nf0t-core/` is now consumed as a git submodule pointing to the tagged `v26.11.4` release of [NF0T/nf0t-core](https://github.com/NF0T/nf0t-core), with recursive submodule checkouts wired into CI and release workflows. Also recorded the schema extension decision (CC Companion owns its own schema) and updated Release Drafter to v8.0.0 (#53).
+
+---
+
 ## v26.11.4 — Working Windows installer and ADIF import fix ✓ shipped
 
 A fix release for v26.11.3.
@@ -330,9 +344,9 @@ Replaces the static "time + Now button" entry with a continuously running clock,
 
 ---
 
-## v26.XX.N — nf0t-core Shared Library
+## v27.1.1 — nf0t-core Shared Library ✓ shipped
 
-**Status:** steps 1–3 (carve in place) shipped in v26.11.3. The v26.11.3 Windows installer could not run, so the bake runs on **v26.11.4**: two weeks of daily use from its publication, with no regressions in ADIF, callsign lookup or logging. During the bake, creating the new repository (B1) and deciding the schema extension point can go ahead, since neither touches this app. The submodule swap (B2) waits on its own branch until the bake ends. Regression fixes go to `develop` as normal.
+**Status:** complete. Steps 1–3 (carve in place) shipped in v26.11.3, and the two-week bake ran on **v26.11.4** (ending 2026-12-07 with no regressions in ADIF, callsign lookup or logging). During the bake, B1 and the schema decision went ahead: [NF0T/nf0t-core](https://github.com/NF0T/nf0t-core) was created on 2026-11-25 and tagged `v26.11.4`, and CC Companion will own its own schema. Step 4, the submodule swap (B2, #54), shipped in **v27.1.1**: `libs/nf0t-core/` is now a submodule pinned to `v26.11.4`.
 
 Extract NF0T Logger's application-independent code into **`nf0t-core`**, a static library in its own repository (`NF0T/nf0t-core`, GPL-3.0) consumed as a git submodule. The second consumer is a planned standalone companion app for the 3905 Century Club nets and awards; sharing the core keeps ADIF, callsign handling and the database layer maintained in one place instead of copied.
 

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(NF0T-Logger
-    VERSION 26.11.4
+    VERSION 27.1.1
     DESCRIPTION "Amateur Radio Contact Logger"
     LANGUAGES CXX
 )
@@ -59,6 +59,14 @@ endif()
 # Before any add_subdirectory(), so tests in every directory register with ctest.
 enable_testing()
 
+# A clone without --recursive, and GitHub's "Source code" archives, leave the
+# submodule directory empty.
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/libs/nf0t-core/CMakeLists.txt")
+    message(FATAL_ERROR
+        "libs/nf0t-core is empty. In a git clone, run:\n"
+        "  git submodule update --init\n"
+        "GitHub's source archives do not include it; use git clone --recursive.")
+endif()
 add_subdirectory(libs/nf0t-core)
 add_subdirectory(src)
 add_subdirectory(tools/log4om-migrate)

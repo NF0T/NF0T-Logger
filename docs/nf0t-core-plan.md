@@ -1,6 +1,6 @@
 # nf0t-core — Extraction and Re-integration Plan
 
-Status: draft, 2026-11-15. Tracks the roadmap item [nf0t-core Shared Library](../ROADMAP.md#v26xxn--nf0t-core-shared-library).
+Status: Phases A and B complete, 2026-12-23 (drafted 2026-11-15). Tracks the roadmap item [nf0t-core Shared Library](../ROADMAP.md#v26xxn--nf0t-core-shared-library).
 
 ## Goal
 
@@ -132,19 +132,23 @@ Release normally from `develop` → `main`. Phase B starts only after a release 
 
 ### B1. Create the library repository with history
 
-- [ ] Extract with `git filter-repo`, including the **pre-move** paths so `git log --follow` survives the A3 move:
+Done 2026-11-25: [NF0T/nf0t-core](https://github.com/NF0T/nf0t-core), tagged `v26.11.4`. Extracted from `develop` at the schema-decision merge. The library's files land back at their pre-A3 paths, so the A3 move vanishes from its history and plain `git log` reaches back to 2026-04-07. PR references in commit messages were rewritten to `NF0T/NF0T-Logger#N`, because `#N` would otherwise link to the new repository's own issues. It has a single `main` branch, protected by the three CI checks.
+
+- [x] Extract with `git filter-repo`, including the **pre-move** paths so `git log --follow` survives the A3 move:
   `--path libs/nf0t-core/ --path src/core/adif/ --path src/core/Callsign.cpp … --path-rename libs/nf0t-core/:`
   (list every file from the "Move" rows; leave out `QsoTableModel`).
-- [ ] Add `LICENSE` (GPL-3.0, same as the app), `README.md` (purpose, build, consumers), `CLAUDE.md` (conventions copied from the app: `std::expected` DB results, `QStringLiteral`, no `M_PI`, migration rules).
-- [ ] CI: build and test on Linux, Windows and macOS.
-- [ ] Tag the first version with CalVer to match the app (e.g. `v26.12.1`).
+- [x] Add `LICENSE` (GPL-3.0, same as the app), `README.md` (purpose, build, consumers), `CLAUDE.md` (conventions copied from the app: `std::expected` DB results, `QStringLiteral`, no `M_PI`, migration rules).
+- [x] CI: build and test on Linux, Windows and macOS.
+- [x] Tag the first version with CalVer to match the app: `v26.11.4` (`YY.MM.W`, the same scheme as the app's releases).
 
 ### B2. Re-integrate as a submodule
 
-- [ ] In NF0T Logger: `git rm -r libs/nf0t-core` and `git submodule add https://github.com/NF0T/nf0t-core libs/nf0t-core`, pinned to the tag. Same path, so the CMake from A3 is unchanged.
-- [ ] Every `actions/checkout` step that builds gets `submodules: recursive`: the three jobs in `ci.yml` and the two build jobs in `release.yml`. `detect-version` and `release-drafter.yml` don't build and don't need it.
-- [ ] Docs: `git clone --recursive`, and `git submodule update --init` for existing clones.
-- [ ] Release notes caveat: GitHub's auto-generated "Source code" archives **do not include submodules**. Installers and AppImages are unaffected because the library is linked statically.
+The `src/`, `tests/` and `CMakeLists.txt` that the submodule brings in are identical, by git object hash, to the in-tree copies they replace. The top-level `CMakeLists.txt` also stops with instructions when the submodule is missing.
+
+- [x] In NF0T Logger: `git rm -r libs/nf0t-core` and `git submodule add https://github.com/NF0T/nf0t-core libs/nf0t-core`, pinned to the tag. Same path, so the CMake from A3 is unchanged.
+- [x] Every `actions/checkout` step that builds gets `submodules: recursive`: the three jobs in `ci.yml` and the two build jobs in `release.yml`. `detect-version` and `release-drafter.yml` don't build and don't need it.
+- [x] Docs: `git clone --recursive`, and `git submodule update --init` for existing clones.
+- [x] Source archive caveat (in the README): GitHub's auto-generated "Source code" archives **do not include submodules**. Installers and AppImages are unaffected because the library is linked statically.
 
 Gate: a fresh `git clone --recursive` builds and passes CI on all three platforms.
 
@@ -156,6 +160,10 @@ Gate: a fresh `git clone --recursive` builds and passes CI on all three platform
 
 ## Open questions
 
-- [ ] **Schema extension point.** `SqlBackendBase` owns NF0T Logger's QSO schema. CC Companion needs its own tables (claims, applications, QSL images) on top. Decide before B1 whether `SqlBackendBase` gets an API for app-registered migrations under a separate version key, or whether the companion keeps its tables behind its own migration runner on the same connection. Either way, NF0T Logger's schema must not change.
+- [x] **Schema extension point.** Decided 2026-11-23 (owner): **CC Companion owns its schema.** It has its own database, contact table and migration runner, with its own version table, in its own repo. nf0t-core gets no migration-registration API, and `SqlBackendBase` stays NF0T Logger's storage.
+  - *Principle:* the two apps are both QSO loggers but serve different purposes. nf0t-core exists so they can share code where sharing helps both. It must never constrain either app: neither NF0T Logger's operation and future, nor CC Companion's ability to become what it needs to be. A schema shaped by NF0T Logger's needs would undercut the reason the companion is a separate app rather than an add-on.
+  - *Concrete blocker:* `qsos` is `UNIQUE (callsign, datetime_on, band, mode)` in both backends, and ADIF import and Migrate Database count a violation as a duplicate. The companion's clone rows (one per own call) and multi-state rows (one per own state) share all four values, so they cannot live in `qsos` without changing NF0T Logger's duplicate rule.
+  - *What the companion shares:* `Qso`, ADIF, `Callsign`, `Maidenhead`, `BandPlan` and the lookup providers. The database code stays in nf0t-core even though NF0T Logger is its only consumer; moving it back would undo A3 for no gain.
+  - *Possible later:* a schema-free migration runner in nf0t-core ("apply these ordered steps, track them in table X"). Only if both apps want it, and never as a shared schema.
 - [ ] **Bundled cty.dat.** It stays an app resource in this plan, and the provider receives `bundledPath`. Alternative: the library owns `data/cty.dat` via `qt_add_resources` on the static target, so both apps share one copy. Revisit once CC Companion exists.
 - [ ] **Namespace.** No namespace change in this plan, to avoid churn. Whether to add one (`nf0t::`) is a later, separate decision.
